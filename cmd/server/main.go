@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"log/slog"
 	"net"
@@ -12,11 +13,11 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/Chalupa-Tech/go-platform/telemetry"
 	meshv1 "github.com/Chalupa-Tech/go-telemetry-mesh/api/proto/v1"
 	"github.com/Chalupa-Tech/go-telemetry-mesh/internal/client"
 	"github.com/Chalupa-Tech/go-telemetry-mesh/internal/metrics"
 	"github.com/Chalupa-Tech/go-telemetry-mesh/internal/server"
-	telemetry "github.com/Chalupa-Tech/go-telemetry"
 
 	"github.com/prometheus/client_golang/prometheus"
 	"go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc"
@@ -64,11 +65,10 @@ func main() {
 
 	// HTTP server (metrics + health)
 	ready := &atomic.Bool{}
-	httpSrv := &http.Server{
-		Addr:              fmt.Sprintf(":%s", cfg.httpPort),
-		Handler:           server.NewHTTPMux(ready),
-		ReadHeaderTimeout: 5 * time.Second,
-	}
+	httpSrv := telemetry.NewServer(
+		fmt.Sprintf(":%s", cfg.httpPort),
+		telemetry.WithReadyCheck(ready.Load),
+	)
 
 	// Mesh client
 	meshClient := client.NewMeshClient(
@@ -86,8 +86,8 @@ func main() {
 
 	// Start HTTP server
 	go func() {
-		slog.Info("HTTP server listening", "addr", httpSrv.Addr)
-		if err := httpSrv.ListenAndServe(); err != nil && err != http.ErrServerClosed {
+		slog.Info("HTTP server listening", "port", cfg.httpPort)
+		if err := httpSrv.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
 			slog.Error("HTTP server error", "error", err)
 		}
 	}()

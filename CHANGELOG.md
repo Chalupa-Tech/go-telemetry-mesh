@@ -8,6 +8,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Changed
+- Telemetry moves from `github.com/Chalupa-Tech/go-telemetry` v0.2.0 to `github.com/Chalupa-Tech/go-platform/telemetry` v0.4.0.
+- The HTTP admin server (`/healthz`, `/readyz`, `/metrics`) is now `telemetry.NewServer`; the local `NewHTTPMux` is removed.
+  The paths, methods and readiness behaviour are unchanged; requests now also produce server spans, and the 5 s `ReadHeaderTimeout` is no longer set.
+  go-platform v0.4.1 restores a header timeout for every service (platform phase-102c); the admin port is cluster-internal meanwhile.
 - Release workflow synced to standard template: chained build-push + deploy job, removed separate build-push.yml
 - CI: align git insteadOf config with peer repos (cosmetic, no behavior change)
 

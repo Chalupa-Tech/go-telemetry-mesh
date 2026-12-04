@@ -4,11 +4,11 @@ import "github.com/prometheus/client_golang/prometheus"
 
 // Collector holds all Prometheus metrics for the telemetry mesh.
 type Collector struct {
-	ProbeDuration    *prometheus.HistogramVec
-	ProbeTotal       *prometheus.CounterVec
-	ProbeErrors      *prometheus.CounterVec
-	PeersDiscovered  prometheus.Gauge
-	ClusterHealthy   prometheus.Gauge
+	ProbeDuration   *prometheus.HistogramVec
+	ProbeTotal      *prometheus.CounterVec
+	ProbeErrors     *prometheus.CounterVec
+	PeersDiscovered prometheus.Gauge
+	ClusterHealthy  prometheus.Gauge
 }
 
 // NewCollector creates and registers all mesh metrics.
