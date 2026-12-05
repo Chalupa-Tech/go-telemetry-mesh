@@ -3,7 +3,7 @@ module github.com/Chalupa-Tech/go-telemetry-mesh
 go 1.25.0
 
 require (
-	github.com/Chalupa-Tech/go-platform v0.4.0
+	github.com/Chalupa-Tech/go-platform v0.4.1
 	github.com/prometheus/client_golang v1.23.2
 	go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc v0.64.0
 	google.golang.org/grpc v1.79.2

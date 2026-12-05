@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-05
+
+### Fixed
+- Adopts `go-platform` v0.4.1: the admin server gives a client 5 s to send request headers again, as this service's own server did before v0.3.0.
+
 ## [0.3.0] - 2026-12-04
 
 ### Changed
