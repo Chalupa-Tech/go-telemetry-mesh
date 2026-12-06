@@ -1,55 +1,13 @@
 name: CI
 
+# The jobs live in chalupa-infra/.github/workflows/go-ci-reusable.yml.
+# `types` includes `edited` so the PR-title gate re-runs when a title changes.
 on:
   pull_request:
     branches: [ "main" ]
+    types: [ opened, edited, synchronize, reopened ]
 
 jobs:
-  build-and-test:
-    name: Build & Test
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Set up Go
-        uses: actions/setup-go@v5
-        with:
-          go-version: '1.25.6'
-
-      - name: Configure Git for Private Modules
-        env:
-          GH_PAT: ${{ secrets.GH_PAT }}
-        if: env.GH_PAT != ''
-        run: |
-          git config --global url."https://x-access-token:${GH_PAT}@github.com/Chalupa-Tech".insteadOf "https://github.com/Chalupa-Tech"
-
-      - name: Build
-        run: go build -v ./...
-
-      - name: Test
-        run: go test -v ./...
-
-  check-changelog:
-    name: Enforce Changelog
-    runs-on: ubuntu-latest
-    if: github.event_name == 'pull_request'
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-
-      - name: Check for Changelog modifications
-        run: |
-          CHANGED=$(git diff --name-only origin/${{ github.base_ref }}...HEAD)
-
-          # Skip enforcement if only CI/workflow files changed
-          if echo "$CHANGED" | grep -qvE '^\.(github|gitignore)'; then
-            if echo "$CHANGED" | grep -q "CHANGELOG.md"; then
-              echo "CHANGELOG.md has been modified."
-            else
-              echo "::error::CHANGELOG.md must be modified in every PR."
-              exit 1
-            fi
-          else
-            echo "Only CI/config files changed — skipping changelog requirement."
-          fi
+  ci:
+    uses: Chalupa-Tech/chalupa-infra/.github/workflows/go-ci-reusable.yml@main
+    secrets: inherit
