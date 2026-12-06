@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - `.github/workflows/ci.yml` is a short caller of `chalupa-infra/.github/workflows/go-ci-reusable.yml` instead of a copied file.
   The jobs are the same plus `go test -race` and a golangci-lint job; the required checks are now `ci / Build & Test` and `ci / Enforce Changelog`.
+- Fixed the findings golangci-lint reported on the existing code (unchecked errors on Close, Drain, Ack and similar calls, and unused code), so the new `ci / Lint` job starts green. No behaviour change.
 
 ## [0.3.1] - 2026-12-05
 

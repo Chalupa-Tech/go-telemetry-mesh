@@ -113,7 +113,7 @@ func (c *MeshClient) pingPeer(ctx context.Context, ip string) bool {
 		c.metrics.RecordError(c.nodeName, ip, "connection")
 		return false
 	}
-	defer conn.Close()
+	defer func() { _ = conn.Close() }()
 
 	client := meshv1.NewMeshServiceClient(conn)
 
