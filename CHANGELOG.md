@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed (platform phase-108a)
+
+- `.github/workflows/ci.yml` passes the reusable CI workflow only `GH_PAT` (to fetch the private `go-platform` module) instead of `secrets: inherit`, so the workflow no longer receives every repository secret.
+
 ### Changed (platform phase-104)
 
 - `.github/workflows/ci.yml` is a short caller of `chalupa-infra/.github/workflows/go-ci-reusable.yml` instead of a copied file.
