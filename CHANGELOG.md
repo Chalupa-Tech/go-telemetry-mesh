@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.2] - 2026-12-12
+
 ### Fixed (platform phase-114d)
 
 - The peer lookup ends by the next scan (`PING_INTERVAL`): a DNS server that never answered held the ping loop past the next tick and past shutdown, because the lookup took no context.
