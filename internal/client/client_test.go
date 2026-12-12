@@ -17,10 +17,10 @@ func (r stallingResolver) LookupHost(ctx context.Context, _ string) ([]string, e
 	return nil, ctx.Err()
 }
 
-// A lookup that never answers ends at the ping timeout, so the loop goes on.
+// A lookup that never answers ends by the next tick, so the loop goes on.
 func TestScanAndPing_LookupEndsAtTimeout(t *testing.T) {
 	r := stallingResolver{sawDeadline: make(chan bool, 1)}
-	c := NewMeshClient("mesh-headless", "9000", "node-a", "10.0.0.1", time.Minute, 50*time.Millisecond, nil)
+	c := NewMeshClient("mesh-headless", "9000", "node-a", "10.0.0.1", 50*time.Millisecond, time.Hour, nil)
 	c.resolver = r
 
 	done := make(chan struct{})

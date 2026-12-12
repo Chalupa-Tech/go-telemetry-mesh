@@ -66,9 +66,10 @@ func (c *MeshClient) Start(ctx context.Context) {
 }
 
 func (c *MeshClient) scanAndPing(ctx context.Context) {
-	// A lookup that hangs would hold the loop past shutdown and past the next
-	// tick: it gets the ping timeout, and ends with ctx.
-	lookupCtx, cancel := context.WithTimeout(ctx, c.timeout)
+	// A lookup that hangs would hold the loop past the next tick and past
+	// shutdown: it ends by the next tick. Go's own resolver ends at that
+	// deadline; one that honours cancellation also ends with ctx.
+	lookupCtx, cancel := context.WithTimeout(ctx, c.interval)
 	ips, err := c.resolver.LookupHost(lookupCtx, c.headlessSvc)
 	cancel()
 	if err != nil {
