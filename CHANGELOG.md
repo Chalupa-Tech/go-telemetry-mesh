@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed (platform phase-114d)
 
 - The peer lookup ends by the next scan (`PING_INTERVAL`): a DNS server that never answered held the ping loop past the next tick and past shutdown, because the lookup took no context.
+- A peer lookup that fails sets `telemetry_mesh_peers_discovered` and `telemetry_mesh_cluster_healthy` to 0: no peer was checked, and before, the gauges kept the last good scan.
 - The gRPC listener is opened through `net.ListenConfig`, with the same behaviour.
   Both sites are what the shared `noctx` rule reports, which `go-ci-reusable.yml` now runs.
 

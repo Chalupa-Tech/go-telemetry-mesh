@@ -73,7 +73,13 @@ func (c *MeshClient) scanAndPing(ctx context.Context) {
 	ips, err := c.resolver.LookupHost(lookupCtx, c.headlessSvc)
 	cancel()
 	if err != nil {
+		if ctx.Err() != nil {
+			return // shutting down
+		}
+		// No peers were checked: the gauges must not keep the last good scan.
 		slog.ErrorContext(ctx, "Failed to lookup peers", "error", err, "service", c.headlessSvc)
+		c.metrics.PeersDiscovered.Set(0)
+		c.metrics.ClusterHealthy.Set(0)
 		return
 	}
 
