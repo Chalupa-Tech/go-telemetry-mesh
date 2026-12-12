@@ -55,7 +55,8 @@ func main() {
 	collector := metrics.NewCollector(reg)
 
 	// gRPC server
-	grpcLis, err := net.Listen("tcp", fmt.Sprintf(":%s", cfg.grpcPort))
+	var lc net.ListenConfig
+	grpcLis, err := lc.Listen(ctx, "tcp", fmt.Sprintf(":%s", cfg.grpcPort))
 	if err != nil {
 		slog.Error("Failed to listen for gRPC", "error", err)
 		os.Exit(1)

@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed (platform phase-114d)
+
+- The peer lookup is bounded by the ping timeout (`PING_TIMEOUT`) and ends on shutdown: a DNS server that never answered held the ping loop past both, because the lookup took no context.
+- The gRPC listener is opened with the process context.
+  Both sites are what the shared `noctx` rule reports, which `go-ci-reusable.yml` now runs.
+
 ### Changed (platform phase-108a)
 
 - `.github/workflows/ci.yml` passes the reusable CI workflow only `GH_PAT` (to fetch the private `go-platform` module) instead of `secrets: inherit`, so the workflow no longer receives every repository secret.

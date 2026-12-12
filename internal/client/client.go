@@ -25,6 +25,13 @@ type MeshClient struct {
 	timeout     time.Duration
 	metrics     *metrics.Collector
 	podIP       string
+	resolver    resolver
+}
+
+// resolver finds the peers behind the headless service. It is
+// net.DefaultResolver outside tests.
+type resolver interface {
+	LookupHost(ctx context.Context, host string) ([]string, error)
 }
 
 // NewMeshClient creates a new mesh client.
@@ -37,6 +44,7 @@ func NewMeshClient(headlessSvc, port, nodeName, podIP string, interval, timeout 
 		interval:    interval,
 		timeout:     timeout,
 		metrics:     m,
+		resolver:    net.DefaultResolver,
 	}
 }
 
@@ -58,7 +66,11 @@ func (c *MeshClient) Start(ctx context.Context) {
 }
 
 func (c *MeshClient) scanAndPing(ctx context.Context) {
-	ips, err := net.LookupHost(c.headlessSvc)
+	// A lookup that hangs would hold the loop past shutdown and past the next
+	// tick: it gets the ping timeout, and ends with ctx.
+	lookupCtx, cancel := context.WithTimeout(ctx, c.timeout)
+	ips, err := c.resolver.LookupHost(lookupCtx, c.headlessSvc)
+	cancel()
 	if err != nil {
 		slog.ErrorContext(ctx, "Failed to lookup peers", "error", err, "service", c.headlessSvc)
 		return
